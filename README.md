@@ -63,6 +63,7 @@ This walkthrough shows how to scan a private Red Hat Quay image with Red Hat Adv
 
 ## 3. Create a private repository and push a sample image
 
+
 1. Open the Quay route and sign in. If this is a new lab registry, create the initial user using the configured authentication method.
 2. Create a **private** repository named `scan-demo`. This example uses `quayadmin` as the repository namespace. A personal namespace works for the demo.
 3. Build and push the image. Use the Quay hostname without `https://` and keep the repository path lowercase.

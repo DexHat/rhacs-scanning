@@ -143,3 +143,33 @@ This walkthrough shows how to scan a private Red Hat Quay image with Red Hat Adv
 3. **RHACS Inactive images** showing the image details, scan time, and vulnerability results.
 
 The demo verified that RHACS could scan a private image stored in Quay while Clair was disabled and display the result in the RHACS dashboard without deploying the image.
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/1.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/2.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/3.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/4.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/5.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/6.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/7.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/8.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/9.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/10.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/11.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/12.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/13.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/14.png?raw=true)
+
+![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/15.png?raw=true)

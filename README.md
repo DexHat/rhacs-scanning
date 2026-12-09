@@ -145,6 +145,10 @@ This walkthrough shows how to scan a private Red Hat Quay image with Red Hat Adv
 
 The demo verified that RHACS could scan a private image stored in Quay while Clair was disabled and display the result in the RHACS dashboard without deploying the image.
 
+## Next step
+
+[Gate Quay Image Promotion with RHACS and GitHub Actions](./rhacs-quay-image-promotion-gate.md)
+
 ![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/1.png?raw=true)
 
 ![RHACS scan results for the private Quay image](https://github.com/DexHat/rhacs-scanning/blob/rhacs-scanning/docs/2.png?raw=true)

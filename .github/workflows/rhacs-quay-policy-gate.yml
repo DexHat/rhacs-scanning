@@ -1,0 +1,71 @@
+name: RHACS Quay policy gate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-check-promote:
+    runs-on: ubuntu-latest
+    env:
+      QUAY_REGISTRY: ${{ vars.QUAY_REGISTRY }}
+      ROX_ENDPOINT: ${{ vars.ROX_ENDPOINT }}
+      TAG: demo-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Skopeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+
+      - name: Log in to Quay
+        env:
+          QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }}
+          QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
+        run: |
+          printf '%s' "$QUAY_PASSWORD" |
+            docker login "$QUAY_REGISTRY" \
+              --username "$QUAY_USERNAME" --password-stdin
+
+      - name: Build and push to staging
+        id: staging
+        run: |
+          repo="$QUAY_REGISTRY/quayadmin/scan-demo"
+          image="$repo:$TAG"
+
+          docker build -t "$image" .
+          docker push "$image"
+
+          digest=$(skopeo inspect --authfile "$HOME/.docker/config.json" \
+            --format '{{.Digest}}' "docker://$image")
+          printf 'image=%s@%s\n' "$repo" "$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Download roxctl
+        env:
+          ROX_API_TOKEN: ${{ secrets.ROX_API_TOKEN }}
+        run: |
+          curl -kfsS -H "Authorization: Bearer $ROX_API_TOKEN" \
+            "https://$ROX_ENDPOINT/api/cli/download/roxctl-linux" \
+            -o "$RUNNER_TEMP/roxctl"
+          chmod +x "$RUNNER_TEMP/roxctl"
+
+      - name: Check RHACS Build policy
+        env:
+          ROX_API_TOKEN: ${{ secrets.ROX_API_TOKEN }}
+          STAGING_IMAGE: ${{ steps.staging.outputs.image }}
+        run: |
+          "$RUNNER_TEMP/roxctl" -e "$ROX_ENDPOINT" --insecure-skip-tls-verify \
+            image check --image "$STAGING_IMAGE" --force
+
+      - name: Promote to target Quay repository
+        env:
+          STAGING_IMAGE: ${{ steps.staging.outputs.image }}
+        run: |
+          skopeo copy --preserve-digests \
+            --authfile "$HOME/.docker/config.json" \
+            "docker://$STAGING_IMAGE" \
+            "docker://$QUAY_REGISTRY/quayadmin/scan-demo-release:$TAG"

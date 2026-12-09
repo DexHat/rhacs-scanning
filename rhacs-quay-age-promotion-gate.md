@@ -4,6 +4,21 @@ This walkthrough shows how GitHub Actions uses Red Hat Advanced Cluster Security
 
 The workflow builds the image, pushes it to a private staging repository, and checks that exact image by digest. If the RHACS build policy check passes, GitHub Actions copies the image to the release repository. If the check fails, the workflow stops before promotion. The staged image remains available for investigation.
 
+## What the GitHub Actions workflow does
+
+The `.github/workflows/rhacs-quay-policy-gate.yml` workflow builds a candidate
+image from the branch's `Dockerfile` and pushes it to the private Quay staging
+repository. It resolves the candidate's digest and runs `roxctl image check`
+against that exact image.
+
+The Quay registry integration gives RHACS read access to the private staged
+image. GitHub Actions triggers the policy check directly, so the candidate can
+be evaluated without adding it to the RHACS watch list.
+
+If the policy check passes, the workflow copies the checked image to the private
+release repository. If the check fails, GitHub Actions skips promotion and the
+candidate remains in staging.
+
 ## Prerequisite
 
 Complete [Scan Private Quay Images with RHACS and Clair Disabled](./README.md). Confirm that RHACS can scan a private image in `quayadmin/scan-demo` and display its results under **Vulnerability Management → Results → More Views → Inactive images**.
@@ -44,6 +59,16 @@ In **Rules**, add the following criteria to the same rule so that all three must
 The policy severity in **Details** labels the policy. The **Severity** criterion in **Rules** evaluates the vulnerability rating.
 
 For this demo, the rule criteria scope the policy to the staging repository. Review the policy, save it, and verify that it is enabled.
+
+### What this policy enforces
+
+The `Block images with critical CVEs` policy is an enforced build policy scoped
+to the configured Quay staging repository. It flags a candidate image when
+RHACS identifies a vulnerability rated Critical. When the policy is violated,
+`roxctl image check` returns a failure and GitHub Actions skips promotion.
+
+Other enforced build policies can also fail the check. A passing result means
+the candidate passed the enforced policies evaluated in that run.
 
 ## 3. Configure GitHub Actions credentials
 
@@ -156,6 +181,10 @@ Commit the workflow to the default branch so you can start it manually from the 
    LABEL demo.scenario="blocked"
    ```
 
+This Dockerfile uses `quayadmin/scan-demo:v1`, the vulnerable image prepared
+for the private Quay scanning demo, as its base. GitHub Actions builds and pushes
+a new candidate from that base. RHACS evaluates the new candidate by its digest.
+
 3. Go to **Actions → RHACS Quay image promotion gate → Run workflow**, select `demo-block`, and run it.
 4. Open **Check RHACS build policies** and verify that it lists `Block images with critical CVEs` as a failing policy.
 5. Confirm that **Promote image to release** was skipped. In Quay, check that the run's `demo-...` tag exists in `scan-demo` and is absent from `scan-demo-release`.
@@ -171,6 +200,9 @@ In the lab run, `roxctl` exited with code `1`. The output listed two enforced po
    FROM registry.access.redhat.com/ubi9/ubi-micro:latest
    LABEL demo.scenario="promoted"
    ```
+This Dockerfile uses UBI Micro as a candidate for the passing test. Confirm
+that the RHACS policy check and the promotion step both succeed. Then verify in
+Quay that the release tag points to the same digest RHACS evaluated.
 
 3. Run the same workflow against `demo-pass`.
 4. Verify that **Check RHACS build policies** and **Promote image to release** both succeed.

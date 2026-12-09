@@ -45,13 +45,12 @@ jobs:
           printf 'image=%s@%s\n' "$repo" "$digest" >> "$GITHUB_OUTPUT"
 
       - name: Download roxctl
-        env:
-          ROX_API_TOKEN: ${{ secrets.ROX_API_TOKEN }}
         run: |
-          curl -kfsS -H "Authorization: Bearer $ROX_API_TOKEN" \
-            "https://$ROX_ENDPOINT/api/cli/download/roxctl-linux" \
+          curl -fLsS \
+            "https://mirror.openshift.com/pub/rhacs/assets/5.0.1/bin/Linux/roxctl" \
             -o "$RUNNER_TEMP/roxctl"
           chmod +x "$RUNNER_TEMP/roxctl"
+          "$RUNNER_TEMP/roxctl" version
 
       - name: Check RHACS Build policy
         env:
